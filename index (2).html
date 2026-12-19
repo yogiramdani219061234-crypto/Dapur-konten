@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dapur Konten">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Dapur Konten</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: stasiun kerja satu episode. Header klaper, stepper 6 tahap yang menempel di atas, satu tahap per layar, tab bawah Studio / Karakter / Jadwal. */
+:root{
+  --bg:#0b0f0e; --s1:#131a19; --s2:#1a2423; --line:#2a3836; --ink:#f1f5f4; --muted:#8fa3a0;
+  --accent:#ffd400; --on-accent:#121212; --teal:#2dd4bf; --orange:#fb923c; --bad:#f87171; --good:#4ade80;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#eef2f1; --s1:#ffffff; --s2:#f3f7f6; --line:#d3dcda; --ink:#0f1f1e; --muted:#566867; --teal:#0f766e; --orange:#c2410c; --bad:#b91c1c; --good:#15803d; color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:96px}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto}
+.clap{height:8px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));background:repeating-linear-gradient(135deg,var(--accent) 0 12px,var(--bg) 12px 24px)}
+.brand{display:flex;align-items:center;gap:12px;padding:14px 0 10px}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;flex:none}
+h1{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;margin:0;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+h2{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.15;margin:0}
+h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0;font-weight:600}
+p{margin:0}
+.epbar{display:flex;gap:8px;align-items:stretch;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px}
+.epbar select{flex:1;min-width:0;background:transparent;border:0;font-weight:600;font-size:15px;padding:6px 8px}
+.epbar button{flex:none}
+.prog{height:4px;background:var(--line);border-radius:4px;margin:10px 2px 0;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.stepper{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;margin-top:2px;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.stp{flex:none;display:flex;align-items:center;gap:7px;background:var(--s1);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 12px 6px 6px;font-size:13px;font-weight:600}
+.stp i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--s2);font-size:12px;color:var(--ink)}
+.stp.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.stp.on i{background:var(--on-accent);color:var(--accent)}
+.stp.done i{background:var(--good);color:#06210f}
+.stp.done.on i{background:var(--on-accent);color:var(--good)}
+.panel{display:none;flex-direction:column;gap:14px;padding-top:6px}
+.panel.on{display:flex}
+.sh{display:flex;gap:12px;align-items:flex-start;padding:6px 0 2px}
+.sh .num{width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none}
+.sh p{color:var(--muted);font-size:13.5px;margin-top:3px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.k-teal{border-top:3px solid var(--teal)} .card.k-orange{border-top:3px solid var(--orange)} .card.k-accent{border-top:3px solid var(--accent)}
+label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:5px;min-width:0}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+button,.btn{font:inherit;font-weight:600;font-size:14px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button.pri,.btn.pri{background:var(--accent);color:var(--on-accent);border-color:transparent}
+button.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+button.bad{color:var(--bad)}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:500}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.tile b{display:block;font-family:var(--display);font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:11.5px;color:var(--muted)}
+.meter{display:flex;flex-direction:column;gap:5px}
+.meter .t{display:flex;justify-content:space-between;font-size:12.5px;font-variant-numeric:tabular-nums}
+.meter .b{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.meter .b i{display:block;height:100%;border-radius:8px;background:var(--good)}
+.meter.mid .b i{background:var(--accent)} .meter.hi .b i{background:var(--bad)}
+.out{border:1px solid var(--line);border-radius:12px;background:var(--s2);overflow:hidden}
+.out .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.out pre{margin:0;padding:12px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;max-height:340px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts>*{flex:1 1 140px}
+.note{border-left:3px solid var(--accent);background:var(--s2);border-radius:8px;padding:9px 12px;font-size:13px}
+.note.w{border-color:var(--bad)} .note.g{border-color:var(--good)}
+.seg{display:flex;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:7px 6px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--s2);border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--good);border-color:var(--good)} .pill.no{color:var(--bad);border-color:var(--bad)} .pill.tdy{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.scn{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scn strong{font-family:var(--display);font-size:17px}
+.stat{display:flex;gap:6px;flex-wrap:wrap}
+.stat button{flex:1;font-size:12.5px;padding:8px 6px}
+.stat button.on.okb{background:var(--good);color:#06210f;border-color:transparent}
+.stat button.on.nob{background:var(--bad);color:#2a0606;border-color:transparent}
+.foot{display:flex;justify-content:space-between;gap:10px;padding-top:4px}.foot>*{flex:1}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+ol.cl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.char{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.char:first-child{border:0;padding-top:0}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.ep{cursor:pointer}
+.dots{display:flex;gap:5px}.dots i{width:22px;height:6px;border-radius:4px;background:var(--line)}.dots i.d{background:var(--good)}
+a{color:var(--accent)}
+.pick{width:100%;justify-content:flex-start;text-align:left;gap:10px;padding:10px 12px;font-weight:500}
+.pick .bdg{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;color:var(--muted)}
+.pick .tt{flex:1;min-width:0;overflow-wrap:anywhere}
+.pick.on{border-color:var(--accent);background:var(--s1)}
+.pick.on .bdg{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.pick:disabled{opacity:.45}
+details.dt{border:1px solid var(--line);border-radius:10px;background:var(--s2);overflow:hidden}
+details.dt summary{padding:10px 12px;font-weight:600;font-size:14px;cursor:pointer}
+details.dt .out{border:0;border-top:1px solid var(--line);border-radius:0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--s1);border-top:1px solid var(--line);display:flex;gap:4px;
+  padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+nav button{flex:1;flex-direction:column;gap:2px;border:0;background:none;color:var(--muted);padding:6px 4px;font-size:12px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--on-accent);font-weight:600;padding:9px 16px;border-radius:99px;font-size:13px;z-index:9;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.panel.on{animation:in .18s ease-out}@keyframes in{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="clap"></div>
+<div class="brand"><div class="logo">DK</div><div><h1>Dapur Konten</h1><p>Stasiun kerja konten komedi</p></div></div>
+
+<section class="panel on" id="p-studio">
+  <div>
+    <div class="epbar">
+      <select id="epSel" aria-label="Pilih episode"></select>
+      <button id="epNew" class="pri sm">Baru</button>
+      <button id="epDel" class="bad sm">Hapus</button>
+    </div>
+    <div class="prog"><i id="bar"></i></div>
+  </div>
+  <div class="stepper" id="stepper"></div>
+  <div id="stage" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+<section class="panel" id="p-char">
+  <div class="sh"><span class="num">K</span><div><h2>Karakter</h2><p>Deskripsi ini ikut masuk ke setiap prompt. Kata kunci mencocokkan nama pembicara di dialog.</p></div></div>
+  <div class="card"><div id="chars"></div><button id="charAdd">Tambah karakter</button></div>
+  <div class="card k-accent"><h3>Prompt character sheet</h3><label>Karakter<select id="cs-sel"></select></label><div id="csOut"></div></div>
+  <div class="card"><h3>Cadangan data</h3><p class="note">Data tersimpan di browser HP ini saja. Salin teks ini sebagai cadangan, atau tempel cadangan lama lalu pulihkan.</p><textarea id="bk" rows="3"></textarea>
+    <div class="acts"><button id="bkCopy">Salin cadangan</button><button id="bkLoad" class="pri">Pulihkan</button></div></div>
+</section>
+
+<section class="panel" id="p-jadwal">
+  <div class="sh"><span class="num">R</span><div><h2>Riwayat</h2><p>Semua episode yang pernah dibuat, yang terbaru di atas. Buka prompt-nya kapan saja, atau lanjutkan di Studio.</p></div></div>
+  <input id="h-q" type="search" placeholder="Cari judul atau isi dialog" aria-label="Cari episode">
+  <div id="eps" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<section class="panel" id="p-combo">
+  <div class="sh"><span class="num">G</span><div><h2>Gabungan</h2><p>Pilih episode yang digabung jadi satu video, lalu dapat SEO, chapter, dan sampul gabungannya.</p></div></div>
+  <div class="card k-accent"><h3>Pilih episode</h3><p style="font-size:12.5px;color:var(--muted)">Urutan nomor mengikuti urutan kamu mengetuk, dan itu urutan di video gabungan.</p><div id="cpick" style="display:flex;flex-direction:column;gap:8px"></div><div class="acts"><button id="cAll" class="sm">Pilih semua</button><button id="cClr" class="sm">Kosongkan</button></div></div>
+  <div class="card"><h3>Teks gabungan</h3>
+    <label>Judul (kosong = otomatis)<input data-cf="title" id="c-title"></label>
+    <div class="row"><label>Hook<input data-cf="hook" id="c-hook"></label><label>Teks sampul<input data-cf="cover" id="c-cover"></label></div></div>
+  <div id="cout" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+</div>
+
+<nav role="tablist">
+  <button role="tab" data-t="studio" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 9l2-5 4 1-2 4M10 5l4 1-2 3M14 6l4 1-2 2"/></svg>Studio</button>
+  <button role="tab" data-t="char" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Karakter</button>
+  <button role="tab" data-t="combo" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Gabungan</button>
+  <button role="tab" data-t="jadwal" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Riwayat</button>
+</nav>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+var LS='dapur-konten-v1';
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var BAD=/(anjing|anjir|bangsat|goblok|kontol|tolol|bajingan|brengsek|asu|babi|bangke)/ig,BADT=/(anjing|anjir|bangsat|goblok|kontol|tolol|bajingan|brengsek|asu|babi|bangke)/i;
+var SAMPLE="Pelanggan: Mas, casing HP lima belas ribu ada?\nPenjaga Konter: Ada, Kak. Tipis, bening, dan penuh harapan.\nPelanggan: Kok bening banget? Tembus pandang gini.\nPenjaga Konter: Itu fiturnya, Kak. HP-nya kelihatan telanjang, biar jujur sama dunia.\nPelanggan: Terus kalau jatuh gimana?\nPenjaga Konter: Yang pecah HP-nya, casingnya selamat. Prioritas casing, Kak.\nPelanggan: Goblok banget sih konter ini!\nPenjaga Konter: Hinaan gratis, Kak, tapi casingnya tetap lima belas ribu.";
+var CHARS=[
+ {name:'Penjaga Konter (Yogicell)',keys:'konter|penjaga|yogicell',desc:'the phone-counter attendant, same face as the reference photo, short neat black hair, dark teal work shirt with "YOGICELL" printed on the chest, tired deadpan sarcastic expression',c:'teal'},
+ {name:'Kurir (Ai-jek)',keys:'kurir|ai-?jek',desc:'the courier, same face as the reference photo, orange-and-black delivery jacket with "AI-JEK" printed on the chest, sweaty and fed up, helmet strap loose',c:'orange'},
+ {name:'Pelanggan',keys:'pelanggan|customer|pembeli|ibu|bapak|kak',desc:'the customer, same face as the reference photo, casual home clothes, very expressive, impatient',c:'accent'}];
+var PRE={
+ konter:{loc:'inside a small Indonesian phone-accessory and top-up counter, glass display case full of phone cases and chargers, bright fluorescent light, handwritten price signs',tags:['konter','penjagakonter','yogicell']},
+ kurir:{loc:'in front of a modest Indonesian house gate in the daytime, a motorbike with an orange delivery box parked behind the courier',tags:['kurir','aijek','paketan']},
+ vc:{loc:'a vertical smartphone video-call look: the courier fills the phone screen from the phone front camera, standing outside on a street next to his motorbike, slight compression and lag, the customer only heard off-screen or in a tiny corner window',tags:['kurir','aijek','videocall']},
+ bebas:{loc:'',tags:['komedi']}};
+var STEPS=[['ide','Ide'],['dialog','Dialog'],['story','Storyboard'],['video','Video'],['dub','Dubbing'],['up','Upload']];
+
+function newEp(t,d){return {id:'e'+Date.now().toString(36)+Math.floor(Math.random()*99),title:t||'',dialog:d||'',setting:'auto',loc:'',scenes:2,dur:8,censor:true,hook:'',cover:'',done:{},at:'',idea:'',who:'konter',n:'12',rude:true,sc:{},created:Date.now(),upd:Date.now()}}
+var S=null;try{var r=localStorage.getItem(LS);if(r)S=JSON.parse(r)}catch(e){}
+if(!S||!S.eps||!S.eps.length){var e0=newEp('Casing Lima Belas Ribu (contoh)',SAMPLE);S={chars:CHARS,eps:[e0],cur:e0.id,step:1}}
+S.eps.forEach(function(e){var d=newEp();for(var k in d)if(e[k]===undefined)e[k]=d[k]});
+if(typeof S.step!=='number')S.step=1;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function ep(){return S.eps.filter(function(e){return e.id===S.cur})[0]||S.eps[0]}
+function touch(){ep().upd=Date.now()}
+function scs(i){var e=ep();if(!e.sc[i])e.sc[i]={sb:false,vid:'',note:''};return e.sc[i]}
+
+var COPY=[],VV={};
+function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},1600)}
+function doCopy(text,cb){function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Tersalin')}catch(e){toast('Gagal menyalin')}document.body.removeChild(ta)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast('Tersalin')},fb)}else fb()}
+function out(title,text,extra){COPY.push(text);var i=COPY.length-1;return '<div class="out"><div class="hd"><h3>'+esc(title)+'</h3><button class="sm" data-c="'+i+'">Salin</button></div><pre>'+esc(text)+'</pre></div>'}
+function gem(text,label){COPY.push(text);return '<button class="pri" data-c="'+(COPY.length-1)+'" data-g="1">'+(label||'Salin dan buka Gemini')+'</button>'}
+
+/* ---------- logika dialog ---------- */
+function parse(t){var o=[];String(t).split(/\n+/).forEach(function(r){r=r.trim();if(!r)return;var m=r.match(/^([^:：]{1,32})[:：]\s*(.+)$/);if(m)o.push({who:m[1].trim(),line:m[2].trim()});else if(o.length)o[o.length-1].line+=' '+r;else o.push({who:'Narator',line:r})});return o}
+function wc(s){return s.split(/\s+/).filter(Boolean).length}
+function charFor(who){for(var i=0;i<S.chars.length;i++){try{if(new RegExp(S.chars[i].keys,'i').test(who))return S.chars[i]}catch(e){}}return {name:who,desc:'a character named '+who+', same face as the reference photo, casual clothes'}}
+function shortName(c){return c.name.replace(/\s*\(.*\)/,'')}
+function splitScenes(ls,n){n=Math.max(1,Math.min(n,ls.length));var tot=0;ls.forEach(function(l){tot+=wc(l.line)});var o=[],cur=[],acc=0;ls.forEach(function(l){cur.push(l);acc+=wc(l.line);if(o.length<n-1&&acc>=tot*(o.length+1)/n){o.push(cur);cur=[]}});if(cur.length)o.push(cur);return o}
+function timeline(ls,dur){var w=ls.map(function(l){return wc(l.line)+2}),T=w.reduce(function(a,b){return a+b},0),use=dur-0.5,t=0;return ls.map(function(l,i){var d=use*w[i]/T,r={who:l.who,line:l.line,s:t,e:t+d};t+=d;return r})}
+function censor(line){var toks=line.split(/\s+/).filter(Boolean),hits=[];var o=toks.map(function(t,i){if(BADT.test(t)){hits.push({word:t.replace(/[^A-Za-z]/g,'').toLowerCase(),pos:i,n:toks.length});return t.replace(BAD,'[silent beat]')}return t});return{text:o.join(' '),hits:hits}}
+function f1(n){return n.toFixed(1)}
+function resolveSetting(e,lines){var s=e.setting;if(s==='auto'){var all=lines.map(function(l){return l.who}).join(' ');s=/kurir|ai-?jek/i.test(all)?'kurir':'konter';if(/\b(vc|video ?call)\b/i.test(e.dialog))s='vc'}return s}
+function build(e){
+  var lines=parse(e.dialog);if(!lines.length)return null;
+  var st=resolveSetting(e,lines),loc=st==='bebas'?(e.loc||'a realistic everyday Indonesian location'):PRE[st].loc,dur=+e.dur,scenes=splitScenes(lines,+e.scenes),warns=[],dub=[],anyBad=false;
+  var res=scenes.map(function(sc,si){
+    var words=0;sc.forEach(function(l){words+=wc(l.line)});
+    var tl=timeline(sc,dur).map(function(x){var c=e.censor?censor(x.line):{text:x.line,hits:[]};
+      c.hits.forEach(function(h){var tm=x.s+(h.pos+0.5)/h.n*(x.e-x.s);dub.push({scene:si+1,t:tm,word:h.word,who:x.who});anyBad=true;if(si===0&&tm<3)warns.push('Kata kasar "'+h.word+'" jatuh di detik '+f1(tm)+' scene 1. Geser kalimatnya ke belakang supaya 3 detik pertama bersih.')});
+      if(!e.censor&&BADT.test(x.line))anyBad=true;x.txt=c.text;return x});
+    var used={},chars=[];sc.forEach(function(l){var c=charFor(l.who);if(!used[c.name]){used[c.name]=1;chars.push(c)}});
+    var charTxt=chars.map(function(c){return '- '+c.name+': '+c.desc}).join('\n'),names=chars.map(shortName).join(', ');
+    var shots=['medium two-shot','close-up on the speaker','reaction close-up of the listener','over-the-shoulder shot'],feels=['deadpan','exasperated','smug','stunned'];
+    var panels=[0,1,2,3].map(function(k){var i=Math.min(sc.length-1,Math.floor(k*sc.length/4)),l=tl[i],o=sc.filter(function(x){return x.who!==l.who})[0];
+      return 'Panel '+(k+1)+' ('+['top-left','top-right','bottom-left','bottom-right'][k]+'), '+shots[k]+': '+charFor(l.who).name+' is mid-line saying "'+l.txt+'", '+feels[k]+' face'+(o?'; '+charFor(o.who).name+' reacts.':'.')}).join('\n');
+    var story='Create ONE vertical 9:16 image made as a 2x2 storyboard grid: four equal photorealistic live-action panels separated by thin white gutters. Same faces, same outfits and same location in every panel (use the attached reference images for the faces).\nLocation: '+loc+'.\nCharacters:\n'+charTxt+'\n\n'+panels+'\n\nCinematic natural light, realistic skin texture. No text, no captions, no speech bubbles, no watermark.';
+    var tline=tl.map(function(x){return '['+f1(x.s)+'-'+f1(x.e)+'s] '+shortName(charFor(x.who))+' says in Indonesian: "'+x.txt+'"'}).join('\n');
+    var full='Photorealistic live-action vertical 9:16 video, '+dur+' seconds, one continuous single shot, handheld smartphone realism, natural lighting, shallow depth of field.\nLocation: '+loc+'.\nCharacters (use the attached reference images; keep faces and outfits consistent):\n'+charTxt+'\n\nPerformance: deadpan Indonesian comedy, fast natural timing, expressive faces, lip movement matches the speech. All dialogue is spoken in Indonesian (Bahasa Indonesia), word for word as written, no extra or changed lines.\n\nTimeline:\n'+tline+'\n'+(e.censor?'\nWhere a line contains [silent beat], the character mouths a word with no sound (it is bleeped in editing).\n':'')+'\nSound: natural room ambience, no music. No subtitles, no on-screen text, no watermark.';
+    var short='Vertical 9:16, '+dur+' seconds, one continuous shot, photorealistic live-action. '+loc.split(',')[0]+'. Characters from the reference images: '+names+'. Indonesian dialogue, exact words:\n'+tline+'\nNo subtitles, no on-screen text.';
+    var beats=tl.map(function(x){return '['+f1(x.s)+'-'+f1(x.e)+'s] '+shortName(charFor(x.who))+' talks, mouth moving naturally, '+feels[Math.floor(x.s)%4]+' expression.'}).join('\n');
+    var silent='Photorealistic live-action vertical 9:16 video, '+dur+' seconds, one continuous single shot, handheld smartphone realism, natural lighting.\nLocation: '+loc+'.\nCharacters (use the attached reference images):\n'+charTxt+'\n\nNo dialogue, no speech audio. The characters move their mouths as if talking, in a natural comedic rhythm, with expressive reactions:\n'+beats+'\n\nSound: ambience only, no music. No subtitles, no on-screen text, no watermark.';
+    var dubtxt=tl.map(function(x){return '['+f1(x.s)+'-'+f1(x.e)+'s] '+shortName(charFor(x.who))+': '+x.line}).join('\n');
+    return {story:story,v:{full:full,short:short,silent:silent},dubtxt:dubtxt,words:words,cap:Math.round(dur*3)}});
+  return {res:res,dub:dub,warns:warns,anyBad:anyBad,st:st,lines:lines,loc:loc}
+}
+function derived(e,b){var title=(e.title||'Episode baru').replace(/\s*\(contoh\)\s*/i,''),first=b.lines[0].line,hook=e.hook||(first.length>70?first.slice(0,67)+'...':first);
+  if(e.censor)hook=censor(hook).text.replace(/\[silent beat\]/g,'___');
+  var tags=['komediindonesia','reelskomedi','ngakak','roasting','aiindonesia','fyp'].concat(PRE[b.st].tags);
+  return {title:title,hook:hook,cover:(e.cover||title).toUpperCase(),tags:tags,ht:tags.map(function(t){return '#'+t}).join(' '),warn:b.anyBad?'⚠️ Mengandung bahasa kasar\n\n':''}}
+
+/* ---------- tampilan ---------- */
+function sel(key,opts,val,num){return '<select data-f="'+key+'"'+(num?' data-num="1"':'')+'>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+function head(i,t,d){return '<div class="sh"><span class="num">'+(i+1)+'</span><div><h2>'+t+'</h2><p>'+d+'</p></div></div>'}
+function foot(i){var k=STEPS[i][0];return '<div class="foot">'+(i>0?'<button data-go="'+(i-1)+'">Kembali</button>':'<span></span>')+(i<5?'<button class="pri" data-done="'+k+'" data-go="'+(i+1)+'">Selesai, lanjut</button>':'<button class="pri" data-done="'+k+'" data-go="5">Tandai selesai</button>')+'</div>'}
+function empty(){return '<div class="card"><div class="note w">Dialog masih kosong. Isi dulu di tahap Dialog.</div><button class="pri" data-go="1">Ke tahap Dialog</button></div>'}
+
+function ideOutHtml(){var e=ep(),idea=(e.idea||'').trim()||'(tulis ide dulu)',
+  cast={konter:'Penjaga Konter (karakter konter HP bernama Yogicell, sinis dan datar) dan Pelanggan',kurir:'Kurir (jaket Ai-jek, capek dan ketus) dan Pelanggan',vc:'Kurir (jaket Ai-jek) yang sedang video call dengan Pelanggan'}[e.who]||'dua karakter';
+  var p='Kamu penulis komedi roasting Indonesia untuk Reels/Shorts. Tulis dialog '+e.n+' baris antara '+cast+'.\nIde: '+idea+'\n\nAturan:\n- Format tiap baris: Nama: kalimat (tanpa narasi, tanpa tanda kurung aksi).\n- Bahasa Indonesia santai sehari-hari, kalimat pendek, mudah diucapkan dalam 8 sampai 16 detik per scene.\n- 3 detik pertama (baris 1 dan 2) bersih dari kata kasar dan langsung memancing penasaran.\n- Susun setup, eskalasi, lalu punchline di baris terakhir yang paling lucu.\n- Banyak celetukan singkat dan komentar sarkas.\n'+(e.rude?'- Boleh pakai kata kasar secukupnya (anjing, goblok, bangsat), hanya setelah detik ke-3.\n':'- Jangan pakai kata kasar.\n')+'- Beri 3 judul pendek yang menarik di akhir.\n\nKeluarkan dialognya saja lalu 3 judul.';
+  return out('Perintah untuk Gemini',p)+'<div class="acts">'+gem(p)+'</div>'}
+function meters(){var e=ep(),b=build(e);if(!b)return '<div class="note w">Belum ada dialog yang terbaca. Format: Nama: kalimat.</div>';
+  var tw=0;b.res.forEach(function(r){tw+=r.words});
+  var h='<div class="tiles"><div class="tile"><b>'+b.lines.length+'</b><span>baris</span></div><div class="tile"><b>'+tw+'</b><span>kata</span></div><div class="tile"><b>'+b.res.length+'</b><span>scene</span></div></div>';
+  b.res.forEach(function(r,i){var p=r.words/r.cap,cls=p>1.1?'hi':p>0.85?'mid':'';h+='<div class="meter '+cls+'"><div class="t"><span>Scene '+(i+1)+'</span><span>'+r.words+' kata, muat sekitar '+r.cap+'</span></div><div class="b"><i style="width:'+Math.min(100,Math.round(p*100))+'%"></i></div></div>'});
+  b.warns.forEach(function(w){h+='<div class="note w">'+esc(w)+'</div>'});
+  if(b.res.some(function(r){return r.words>r.cap*1.1}))h+='<div class="note w">Ada scene yang terlalu padat. Tambah jumlah scene atau pakai 10 detik supaya dialog tidak dikebut.</div>';
+  else h+='<div class="note g">Dialog dipakai utuh, tidak ada kalimat yang diubah.</div>';return h}
+
+function pack(e,b){
+    var d=derived(e,b),cap=d.hook+'\n\n'+d.title+' 😂 Tag temanmu yang begini.\n'+d.warn+d.ht,
+      yt=d.title+' | Komedi Roasting #shorts\n\nVideo komedi singkat bergaya roasting dengan karakter yang sama setiap episode. Dialog fiksi, hanya untuk hiburan.\n'+d.warn.replace('\n\n','\n')+'\n#shorts #komediindonesia #roasting',
+      seo='Judul: '+d.title+'\nTeks sampul: '+d.cover+'\nHook (3 detik pertama): '+d.hook+'\n\nCaption IG/FB:\n'+cap+'\n\nDeskripsi YouTube Shorts:\n'+yt+'\n\nTag YouTube: '+d.tags.join(', ')+'\n\nKomentar pin: Pernah ketemu orang kayak gini? Ceritain di komen 👇',
+      mc=charFor(b.lines[Math.min(1,b.lines.length-1)].who),
+      cov='Vertical 9:16 photorealistic thumbnail. Subject: '+mc.desc+', exaggerated comic expression, close-up from chest up, sharp focus, bright clean background that fits the location ('+b.loc.split(',')[0]+').\nHeadline text "'+d.cover+'" in huge bold yellow letters (#FFD400) with a thick black outline, placed in the upper-middle area. Safe area: keep all text and the face inside the middle 70% of the height and 85% of the width so Reels and Shorts buttons do not cover them. No other text, no logo, no watermark.';
+  return {seo:seo,cov:cov,d:d,cap:cap}}
+function stageHtml(){
+  COPY=[];var e=ep(),i=S.step,k=STEPS[i][0],b=build(e),h='';
+  if(k==='ide'){
+    h+=head(i,'Ide jadi dialog','Tulis premisnya, salin perintahnya ke Gemini, lalu bawa dialognya ke tahap berikut.');
+    h+='<div class="card k-accent"><label>Ide atau premis<textarea data-f="idea" rows="3" placeholder="Pelanggan minta diskon karena merasa sudah langganan, padahal baru sekali beli">'+esc(e.idea)+'</textarea></label><div class="row"><label>Karakter'+sel('who',[['konter','Penjaga Konter dan Pelanggan'],['kurir','Kurir Ai-jek dan Pelanggan'],['vc','Kurir Ai-jek via video call']],e.who)+'</label><label>Jumlah baris'+sel('n',[['8','8'],['12','12'],['16','16']],e.n)+'</label></div><label class="chk"><input type="checkbox" data-f="rude"'+(e.rude?' checked':'')+'> Boleh ada kata kasar, tapi bukan di 3 detik pertama</label></div>'+'<div id="ideOut" style="display:flex;flex-direction:column;gap:12px">'+ideOutHtml()+'</div>';
+  }else if(k==='dialog'){
+    h+=head(i,'Dialog','Tempel dialog dengan format Nama: kalimat. Prompt langsung disusun dari sini.');
+    h+='<div class="card k-teal"><label>Judul<input data-f="title" value="'+esc(e.title)+'" placeholder="Contoh: Casing Lima Belas Ribu"></label><label>Dialog<textarea data-f="dialog" rows="10" placeholder="Penjaga Konter: Ada, Kak.&#10;Pelanggan: Berapa?">'+esc(e.dialog)+'</textarea></label>'
+     +'<div class="row"><label>Lokasi dan gaya'+sel('setting',[['auto','Otomatis'],['konter','Konter HP'],['kurir','Kurir di depan rumah'],['vc','Kurir via video call'],['bebas','Tulis sendiri']],e.setting)+'</label><label>Jumlah scene'+sel('scenes',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],e.scenes,1)+'</label><label>Durasi per scene'+sel('dur',[[8,'8 detik'],[10,'10 detik']],e.dur,1)+'</label></div>'
+     +'<label id="lblLoc" '+(e.setting==='bebas'?'':'hidden')+'>Deskripsi lokasi (bahasa Inggris)<input data-f="loc" value="'+esc(e.loc)+'"></label>'
+     +'<label class="chk"><input type="checkbox" data-f="censor"'+(e.censor?' checked':'')+'> Kosongkan kata kasar jadi jeda hening, dub "tiiit" di CapCut</label>'
+     +'<div class="row"><label>Hook (kosong = otomatis)<input data-f="hook" value="'+esc(e.hook)+'"></label><label>Teks sampul (kosong = otomatis)<input data-f="cover" value="'+esc(e.cover)+'"></label></div></div>'
+     +'<div class="card"><h3>Cek dialog</h3><div id="meters" style="display:flex;flex-direction:column;gap:10px">'+meters()+'</div></div>';
+  }else if(k==='story'){
+    h+=head(i,'Storyboard','Satu gambar 2x2 per scene. Salin, buat gambarnya di Gemini, lalu centang kalau sudah jadi.');
+    if(!b)return h+empty();
+    b.res.forEach(function(r,n){var s=scs(n);h+='<div class="card k-teal"><div class="scn"><strong>Scene '+(n+1)+'</strong><span class="pill'+(s.sb?' ok':'')+'">'+(s.sb?'Gambar jadi':'Belum')+'</span></div>'+out('Prompt storyboard 2x2',r.story)+'<div class="acts">'+gem(r.story)+'<button data-sb="'+n+'">'+(s.sb?'Batal centang':'Gambar sudah jadi')+'</button></div></div>'});
+  }else if(k==='video'){
+    h+=head(i,'Video','Mulai dari varian Lengkap. Kalau Omni menolak atau gagal membuat suara, coba Pendek, lalu Tanpa suara.');
+    if(!b)return h+empty();
+    b.res.forEach(function(r,n){var s=scs(n),v=VV[n]||'full',vn={full:'Lengkap',short:'Pendek',silent:'Tanpa suara'};
+      h+='<div class="card k-orange"><div class="scn"><strong>Scene '+(n+1)+'</strong><span class="pill'+(s.vid==='ok'?' ok':s.vid==='no'?' no':'')+'">'+(s.vid==='ok'?'Berhasil':s.vid==='no'?'Gagal':'Belum')+'</span></div>'
+      +'<div class="seg">'+['full','short','silent'].map(function(x){return '<button data-vv="'+n+':'+x+'" class="'+(v===x?'on':'')+'">'+vn[x]+'</button>'}).join('')+'</div>'
+      +out('Prompt video, '+vn[v].toLowerCase(),r.v[v])
+      +(v==='silent'?'<div class="note">Video ini tanpa suara. Dubbing suaranya manual di CapCut memakai teks di bawah.</div>'+out('Teks dubbing',r.dubtxt):'')
+      +'<div class="acts">'+gem(r.v[v])+'</div>'
+      +'<div class="stat"><button class="okb'+(s.vid==='ok'?' on':'')+'" data-vs="'+n+':ok">Berhasil</button><button class="nob'+(s.vid==='no'?' on':'')+'" data-vs="'+n+':no">Gagal</button><button data-vs="'+n+':">Reset</button></div>'
+      +(s.vid==='no'?'<div class="note w">Coba varian berikutnya: Pendek, lalu Tanpa suara. Tulis pesan errornya di catatan supaya mudah dilacak.</div>':'')
+      +'<label>Catatan scene '+(n+1)+'<input data-note="'+n+'" value="'+esc(s.note)+'" placeholder="Contoh: gagal audio, coba tanpa suara"></label></div>'});
+  }else if(k==='dub'){
+    h+=head(i,'Dubbing','Titik pasang bunyi "tiiit" di CapCut untuk kata yang dikosongkan.');
+    if(!b)return h+empty();
+    if(e.censor&&b.dub.length){
+      var rows=b.dub.map(function(x){return '<tr><td>Scene '+x.scene+'</td><td>'+f1(x.t)+' dtk</td><td>'+esc(x.word)+'</td><td>'+esc(x.who)+'</td></tr>'}).join('');
+      var dt=b.dub.map(function(x){return 'Scene '+x.scene+' ~detik '+f1(x.t)+': "'+x.word+'" -> bunyi "tiiit" + sensor subtitle'}).join('\n');
+      h+='<div class="card k-accent"><div class="tbl"><table><tr><th>Scene</th><th>Perkiraan</th><th>Kata</th><th>Pembicara</th></tr>'+rows+'</table></div>'+out('Salin tabel',dt)+'</div>';
+    }else h+='<div class="card"><div class="note g">Tidak ada kata kasar yang perlu disensor di episode ini.</div></div>';
+    h+='<div class="card"><h3>Urutan di CapCut</h3><ol class="cl"><li>Impor semua video scene lalu susun berurutan.</li><li>Pasang bunyi "tiiit" di detik yang ada di tabel. Geser sampai pas dengan mulut.</li><li>Buat subtitle otomatis, lalu ganti kata kasar jadi bintang.</li><li>Tambahkan teks hook di 3 detik pertama.</li><li>Ekspor 1080p, rasio 9:16.</li></ol></div>';
+  }else if(k==='up'){
+    h+=head(i,'Upload','Paket SEO, sampul, dan jadwal. Semua tinggal salin.');
+    if(!b)return h+empty();
+    var pk=pack(e,b),seo=pk.seo,cov=pk.cov;
+    h+='<div class="card k-accent">'+out('Paket SEO dan caption',seo)+'</div><div class="card k-teal">'+out('Prompt sampul 9:16',cov)+'<div class="acts">'+gem(cov)+'</div></div>';
+    h+='<div class="card"><h3>Jadwal upload</h3><label>Tanggal dan jam<input type="datetime-local" data-f="at" value="'+esc(e.at)+'"></label><div id="calBox">'+calHtml(e)+'</div></div>';
+    h+='<div class="card"><h3>SEO gabungan</h3><p style="font-size:13px;color:var(--muted)">Mau digabung dengan episode lain jadi satu video?</p><button data-togo="combo">Buat SEO dan sampul gabungan</button></div>';
+  }
+  return h+foot(i)}
+function calLink(e){if(!e.at)return '';var d=new Date(e.at);if(isNaN(d))return '';var f=function(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00'},en=new Date(d.getTime()+1800000);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Upload: '+(e.title||'Episode'))+'&dates='+f(d)+'/'+f(en)+'&details='+encodeURIComponent('Pastikan sudah dub CapCut, caption, hashtag, dan komentar pin.')}
+function pad(n){return String(n).padStart(2,'0')}
+function calHtml(e){var l=calLink(e);return l?'<a class="btn pri" href="'+l+'" target="_blank" rel="noopener" style="color:var(--on-accent)">Tambah pengingat ke Google Calendar</a>':'<p class="note">Pilih tanggal dan jam untuk membuat pengingat.</p>'}
+
+function renderStepper(){var e=ep(),n=0;$('#stepper').innerHTML=STEPS.map(function(s,i){var d=!!e.done[s[0]];if(d)n++;return '<button class="stp'+(i===S.step?' on':'')+(d?' done':'')+'" data-go="'+i+'"><i>'+(d?'✓':i+1)+'</i>'+s[1]+'</button>'}).join('');
+  $('#bar').style.width=Math.round(n/STEPS.length*100)+'%';
+  var on=$('#stepper .on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})}
+function fillEpSel(){$('#epSel').innerHTML=S.eps.map(function(e){return '<option value="'+e.id+'"'+(e.id===S.cur?' selected':'')+'>'+esc(e.title||'(tanpa judul)')+'</option>'}).join('')}
+function renderStudio(keepScroll){fillEpSel();renderStepper();$('#stage').innerHTML=stageHtml();if(!keepScroll)window.scrollTo(0,0)}
+
+/* ---------- aksi ---------- */
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button,a');if(!t)return;var e=ep();
+  if(t.hasAttribute('data-togo')){var cb=combo();if(cb.ids.indexOf(e.id)<0)cb.ids.push(e.id);save();tab('combo');return}
+  if(t.hasAttribute('data-c')){doCopy(COPY[+t.getAttribute('data-c')]);if(t.hasAttribute('data-g'))setTimeout(function(){window.open('https://gemini.google.com/app','_blank')},250);return}
+  if(t.hasAttribute('data-done')){e.done[t.getAttribute('data-done')]=true;touch()}
+  if(t.hasAttribute('data-go')){S.step=+t.getAttribute('data-go');save();renderStudio();return}
+  if(t.hasAttribute('data-sb')){var s=scs(+t.getAttribute('data-sb'));s.sb=!s.sb;touch();save();renderStudio(true);return}
+  if(t.hasAttribute('data-vs')){var p=t.getAttribute('data-vs').split(':');scs(+p[0]).vid=p[1];touch();save();renderStudio(true);return}
+  if(t.hasAttribute('data-vv')){var q=t.getAttribute('data-vv').split(':');VV[q[0]]=q[1];renderStudio(true);return}
+});
+function onField(ev){var t=ev.target,k=t.getAttribute('data-f');
+  if(k){var e=ep(),v=t.type==='checkbox'?t.checked:(t.hasAttribute('data-num')?+t.value:t.value);e[k]=v;touch();save();
+    if(k==='title')fillEpSel();
+    if(k==='setting'){var l=$('#lblLoc');if(l)l.hidden=v!=='bebas'}
+    var st=STEPS[S.step][0];
+    if(st==='ide'){$('#ideOut').innerHTML=ideOutHtml()}
+    if(st==='dialog'){$('#meters').innerHTML=meters()}
+    if(k==='at'){$('#calBox').innerHTML=calHtml(e)}
+    return}
+  var n=t.getAttribute('data-note');if(n!==null){scs(+n).note=t.value;touch();save()}}
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+$('#epSel').addEventListener('change',function(){S.cur=this.value;save();renderStudio()});
+$('#epNew').addEventListener('click',function(){var e=newEp('','');S.eps.push(e);S.cur=e.id;S.step=0;save();renderStudio()});
+var arm=false;$('#epDel').addEventListener('click',function(){var b=this;if(!arm){arm=true;b.textContent='Yakin?';setTimeout(function(){arm=false;b.textContent='Hapus'},3000);return}arm=false;b.textContent='Hapus';S.eps=S.eps.filter(function(x){return x.id!==S.cur});if(!S.eps.length)S.eps.push(newEp('',''));S.cur=S.eps[0].id;save();renderStudio()});
+
+/* ---------- karakter ---------- */
+var CC={teal:'var(--teal)',orange:'var(--orange)',accent:'var(--accent)'};
+function renderChars(){
+  $('#chars').innerHTML=S.chars.map(function(c,i){return '<div class="char"><label><span><i class="sw" style="background:'+(CC[c.c]||'var(--muted)')+'"></i>Nama</span><input data-ci="'+i+'" data-k="name" value="'+esc(c.name)+'"></label><label>Kata kunci nama pembicara<input data-ci="'+i+'" data-k="keys" value="'+esc(c.keys)+'"></label><label>Deskripsi (bahasa Inggris)<textarea data-ci="'+i+'" data-k="desc" rows="3">'+esc(c.desc)+'</textarea></label><div><button class="sm bad" data-cdel="'+i+'">Hapus karakter</button></div></div>'}).join('');
+  $('#cs-sel').innerHTML=S.chars.map(function(c,i){return '<option value="'+i+'">'+esc(c.name)+'</option>'}).join('');renderCS()}
+function renderCS(){var c=S.chars[+$('#cs-sel').value||0];if(!c){$('#csOut').innerHTML='';return}
+  var p='Character reference sheet, photorealistic live-action. Use the attached photo as the exact face reference (same face, same skin tone, same hairline).\nCharacter: '+c.desc+'.\nLayout: one wide image with front view, 3/4 view, side view and a close-up face, plain light grey background, neutral soft studio lighting, full outfit visible. Keep the outfit lettering sharp and readable. No extra text, no watermark.';
+  $('#csOut').innerHTML=out('Prompt character sheet',p)+'<div class="acts" style="margin-top:10px">'+gem(p)+'</div>'}
+$('#chars').addEventListener('input',function(ev){var t=ev.target,i=t.getAttribute('data-ci');if(i===null)return;S.chars[+i][t.getAttribute('data-k')]=t.value;save();if(t.getAttribute('data-k')==='name')$('#cs-sel').options[+i].text=t.value});
+$('#chars').addEventListener('click',function(ev){var d=ev.target.getAttribute('data-cdel');if(d===null)return;if(S.chars.length<2){toast('Minimal satu karakter');return}S.chars.splice(+d,1);save();renderChars()});
+$('#charAdd').addEventListener('click',function(){S.chars.push({name:'Karakter baru',keys:'kata-kunci',desc:'describe the face, outfit and attitude'});save();renderChars()});
+$('#cs-sel').addEventListener('change',renderCS);
+$('#bkCopy').addEventListener('click',function(){$('#bk').value=JSON.stringify(S);doCopy($('#bk').value)});
+$('#bkLoad').addEventListener('click',function(){try{var j=JSON.parse($('#bk').value);if(!j.eps||!j.chars)throw 0;S=j;S.eps.forEach(function(e){var d=newEp();for(var k in d)if(e[k]===undefined)e[k]=d[k]});if(!S.eps.length)S.eps.push(newEp('',''));S.cur=S.eps[0].id;S.step=S.step||0;save();renderChars();renderStudio();toast('Data dipulihkan')}catch(x){toast('Teks cadangan tidak valid')}});
+
+/* ---------- jadwal ---------- */
+var HOPEN={},HC=[];
+function fmtD(t){var d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+', '+pad(d.getHours())+'.'+pad(d.getMinutes())}
+function histBody(e){var b=build(e);if(!b)return '<div class="note w">Dialog episode ini kosong, belum ada prompt.</div>';var pk=pack(e,b),h='';
+  function o(t,x){HC.push(x);return '<details class="dt"><summary>'+esc(t)+'</summary><div class="out"><div class="hd"><span></span><button class="sm" data-ch="'+(HC.length-1)+'">Salin</button></div><pre>'+esc(x)+'</pre></div></details>'}
+  h+=o('Dialog',e.dialog);
+  b.res.forEach(function(r,i){h+='<h3 style="margin-top:8px">Scene '+(i+1)+'</h3>'+o('Storyboard 2x2',r.story)+o('Video, lengkap',r.v.full)+o('Video, pendek',r.v.short)+o('Video, tanpa suara',r.v.silent)});
+  return h+'<h3 style="margin-top:8px">Upload</h3>'+o('Paket SEO dan caption',pk.seo)+o('Prompt sampul',pk.cov)}
+function renderJadwal(){HC=[];var q=($('#h-q').value||'').toLowerCase().trim(),now=new Date(),td=now.toDateString();
+  var list=S.eps.filter(function(e){return !q||((e.title||'')+' '+e.dialog).toLowerCase().indexOf(q)>=0}).sort(function(a,b){return (b.upd||0)-(a.upd||0)});
+  if(!list.length){$('#eps').innerHTML='<div class="note">Tidak ada episode yang cocok.</div>';return}
+  $('#eps').innerHTML=list.map(function(e){var d=new Date(e.at),tag='';if(e.at&&!isNaN(d)){tag=d.toDateString()===td?'<span class="pill tdy">Upload hari ini</span>':d<now?'<span class="pill no">Terlewat</span>':'<span class="pill">Upload '+d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+', '+pad(d.getHours())+'.'+pad(d.getMinutes())+'</span>'}
+    var n=STEPS.filter(function(s){return e.done[s[0]]}).length,op=HOPEN[e.id];
+    return '<div class="card" data-id="'+e.id+'"><div class="scn" style="align-items:flex-start"><strong style="min-width:0;overflow-wrap:anywhere;font-family:var(--display);font-size:17px">'+esc((e.title||'(tanpa judul)'))+'</strong>'+tag+'</div>'
+     +'<p style="font-size:12.5px;color:var(--muted)">Dibuat '+fmtD(e.created)+'<br>Terakhir diubah '+fmtD(e.upd)+'</p><div class="dots">'+STEPS.map(function(s){return '<i class="'+(e.done[s[0]]?'d':'')+'"></i>'}).join('')+'</div><p style="font-size:12.5px;color:var(--muted)">'+n+' dari '+STEPS.length+' tahap selesai</p>'
+     +'<div class="acts"><button class="'+(op?'':'pri')+'" data-hx="'+e.id+'">'+(op?'Sembunyikan prompt':'Lihat prompt')+'</button><button data-open="'+e.id+'">Buka di Studio</button><button data-dup="'+e.id+'">Duplikat</button></div>'+(op?'<div style="display:flex;flex-direction:column;gap:8px">'+histBody(e)+'</div>':'')+'</div>'}).join('')}
+$('#h-q').addEventListener('input',renderJadwal);
+$('#eps').addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-hx')){var id=t.getAttribute('data-hx');HOPEN[id]=!HOPEN[id];renderJadwal();return}
+  if(t.hasAttribute('data-open')){S.cur=t.getAttribute('data-open');S.step=0;save();tab('studio');renderStudio();return}
+  if(t.hasAttribute('data-dup')){var o=S.eps.filter(function(x){return x.id===t.getAttribute('data-dup')})[0],c=JSON.parse(JSON.stringify(o));c.id='e'+Date.now().toString(36)+Math.floor(Math.random()*99);c.title=(o.title||'Episode')+' (salinan)';c.done={};c.sc={};c.at='';c.created=c.upd=Date.now();S.eps.push(c);save();renderJadwal();toast('Episode diduplikat')}});
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-ch]');if(t)doCopy(HC[+t.getAttribute('data-ch')])});
+
+/* ---------- gabungan ---------- */
+var CP=[];
+function out2(title,text){CP.push(text);return '<div class="out"><div class="hd"><h3>'+esc(title)+'</h3><button class="sm" data-cc="'+(CP.length-1)+'">Salin</button></div><pre>'+esc(text)+'</pre></div>'}
+function combo(){if(!S.combo)S.combo={ids:[],title:'',cover:'',hook:''};return S.combo}
+function mmss(x){x=Math.round(x);return pad(Math.floor(x/60))+':'+pad(x%60)}
+function infos(){var c=combo();return c.ids.map(function(id){return S.eps.filter(function(e){return e.id===id})[0]}).filter(Boolean).map(function(e){var b=build(e);return b?{e:e,b:b,d:derived(e,b),secs:b.res.length*(+e.dur)}:null}).filter(Boolean)}
+function comboOut(){
+  CP=[];var c=combo(),xs=infos(),n=xs.length;
+  if(n<2)return '<div class="note">Pilih minimal 2 episode di atas untuk membuat SEO dan sampul gabungan.</div>';
+  var total=0,t=0,ch=[],seen={},tags=['kompilasi'],bad=false;
+  xs.forEach(function(x,i){ch.push(mmss(t)+' '+x.d.title);t+=x.secs;total+=x.secs;if(x.b.anyBad)bad=true;x.d.tags.forEach(function(g){if(!seen[g]){seen[g]=1;tags.push(g)}})});
+  var title=c.title||('Kompilasi '+n+' Episode: '+xs.slice(0,3).map(function(x){return x.d.title}).join(', ')).slice(0,95),
+      hook=c.hook||xs[0].d.hook,cover=(c.cover||('Kompilasi '+n+' episode ngakak')).toUpperCase(),
+      warn=bad?'⚠️ Mengandung bahasa kasar\n\n':'',ht=tags.map(function(g){return '#'+g}).join(' '),
+      list=xs.map(function(x,i){return (i+1)+'. '+x.d.title}).join('\n'),chap=ch.join('\n');
+  var cap=hook+'\n\n'+title+' 😂\n'+list+'\n\nTag temanmu yang begini.\n'+warn+ht,
+      yt=title+' #shorts\n\nKompilasi '+n+' episode komedi roasting dengan karakter yang sama. Dialog fiksi, hanya untuk hiburan.\n\nDaftar episode:\n'+chap+'\n\n'+warn.replace('\n\n','\n')+'#shorts #komediindonesia #roasting',
+      pin='Episode mana yang paling relate? Tulis nomornya di komen 👇\n'+list,
+      seo='Judul: '+title+'\nTeks sampul: '+cover+'\nHook (3 detik pertama): '+hook+'\nDurasi total: '+mmss(total)+'\n\nCaption IG/FB:\n'+cap+'\n\nDeskripsi YouTube Shorts:\n'+yt+'\n\nTag YouTube: '+tags.join(', ')+'\n\nKomentar pin:\n'+pin;
+  var m=xs.slice(0,4),layout={2:'two stacked panels, top and bottom',3:'three panels: one large panel on the left and two small panels stacked on the right',4:'a 2x2 grid'}[m.length],
+      panels=m.map(function(x,i){var l=x.b.lines[Math.min(1,x.b.lines.length-1)],ch=charFor(l.who);return 'Panel '+(i+1)+': '+ch.desc+', in '+x.b.loc.split(',')[0]+', exaggerated comic expression.'}).join('\n'),
+      cov='Vertical 9:16 photorealistic thumbnail collage of '+m.length+' panels ('+layout+') separated by thick white borders. Use the same actor face from the attached reference photo in every panel, with a different outfit and location per panel.\n'+panels+'\nSmall round yellow number badges 1 to '+m.length+' in the corner of each panel.\nHeadline text "'+cover+'" in huge bold yellow letters (#FFD400) with a thick black outline, over the center of the collage. Safe area: keep the headline and faces inside the middle 70% of the height and 85% of the width so Reels and Shorts buttons do not cover them. No other text, no logo, no watermark.';
+  var h='<div class="note g"><b>'+n+' episode, total '+mmss(total)+'.</b>'+(bad?' Ada kata kasar, jadi peringatan sudah dipasang di caption.':'')+(xs.length>4?' Sampul memakai 4 episode pertama.':'')+'</div>';
+  h+='<div class="card k-accent">'+out2('Paket SEO gabungan',seo)+'</div><div class="card"><h3>Chapter YouTube</h3>'+out2('Chapter per episode',chap)+'</div><div class="card k-teal">'+out2('Prompt sampul gabungan 9:16',cov)+'<div class="acts"><button class="pri" data-cc="'+(CP.length-1)+'" data-g="1">Salin dan buka Gemini</button></div></div>';
+  return h}
+function renderCombo(){
+  var c=combo();c.ids=c.ids.filter(function(id){return S.eps.some(function(e){return e.id===id})});
+  $('#cpick').innerHTML=S.eps.map(function(e){var b=build(e),k=c.ids.indexOf(e.id);
+    return '<button class="pick'+(k>=0?' on':'')+'" data-ct="'+e.id+'"'+(b?'':' disabled')+'><span class="bdg">'+(k>=0?k+1:'')+'</span><span class="tt">'+esc((e.title||'(tanpa judul)').replace(/\s*\(contoh\)\s*/i,''))+'</span><span class="pill">'+(b?b.res.length*(+e.dur)+' dtk':'kosong')+'</span></button>'}).join('');
+  ['title','hook','cover'].forEach(function(k){$('#c-'+k).value=c[k]||''});
+  var xs=infos();$('#c-title').placeholder=xs.length>1?'Kompilasi '+xs.length+' Episode: ...':'Otomatis dari episode terpilih';
+  $('#cout').innerHTML=comboOut()}
+$('#cpick').addEventListener('click',function(ev){var b=ev.target.closest('[data-ct]');if(!b)return;var c=combo(),id=b.getAttribute('data-ct'),k=c.ids.indexOf(id);if(k>=0)c.ids.splice(k,1);else c.ids.push(id);save();renderCombo()});
+$('#cAll').addEventListener('click',function(){var c=combo();c.ids=S.eps.filter(function(e){return build(e)}).map(function(e){return e.id});save();renderCombo()});
+$('#cClr').addEventListener('click',function(){combo().ids=[];save();renderCombo()});
+document.addEventListener('input',function(ev){var k=ev.target.getAttribute('data-cf');if(!k)return;combo()[k]=ev.target.value;save();$('#cout').innerHTML=comboOut()});
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-cc]');if(!t)return;doCopy(CP[+t.getAttribute('data-cc')]);if(t.hasAttribute('data-g'))setTimeout(function(){window.open('https://gemini.google.com/app','_blank')},250)});
+
+function tab(t){$$('nav button').forEach(function(x){x.setAttribute('aria-selected',String(x.getAttribute('data-t')===t))});$$('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t)});
+  if(t==='char'){renderChars();$('#bk').value=JSON.stringify(S)}if(t==='jadwal')renderJadwal();if(t==='combo')renderCombo();window.scrollTo(0,0)}
+$$('nav button').forEach(function(b){b.addEventListener('click',function(){tab(b.getAttribute('data-t'))})});
+renderStudio(true);
+})();
+</script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
